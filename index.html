@@ -2,7 +2,7 @@
 <html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Çalışma Programım</title>
-<meta name="description" content="Bankacılık şeflik sınavı için haftalık çalışma planı. Haftanın işleri derslere göre listelenir, işaretlenir, eklenir, başka haftaya taşınır; her haftanın bir motivasyon cümlesi vardır; 27 haftanın ilerlemesi ve sınava kalan gün görünür. Lacivert üst bantta hafta kutuları, altında ders panelleri ve bütün plan listesi. Diğer adları: ders çalışma programı, study planner, sınav takvimi.">
+<meta name="description" content="Bankacılık şeflik sınavı için haftalık çalışma planı. Haftanın maddeleri derslere göre listelenir; işaretlenir, eklenir, düzenlenir, silinir, başka haftaya taşınır; her haftanın bir motivasyon cümlesi vardır; 27 haftanın ilerlemesi ve sınava kalan gün görünür. Lacivert üst bantta hafta kutuları, altında ders panelleri ve bütün plan listesi. Diğer adları: ders çalışma programı, study planner, sınav takvimi.">
 <meta name="robots" content="noindex">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Çalışma Programım">
 <meta name="theme-color" content="#15233f">
@@ -67,10 +67,13 @@ header :focus-visible{outline-color:#fff}
 .tk input{appearance:none;width:22px;height:22px;margin:0;border:1.5px solid var(--mut);border-radius:5px;cursor:pointer;display:grid;place-items:center;background:var(--card)}
 .tk input:checked{background:var(--pen);border-color:var(--pen)}
 .tk input:checked::after{content:"";width:6px;height:11px;border:solid var(--card);border-width:0 2px 2px 0;transform:translateY(-1px) rotate(42deg)}
-.tk button{flex:1;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:start;background:none;border:0;padding:8px;border-radius:6px;line-height:1.35}
-.tk button small{flex:none;font-size:14px;color:var(--mut)}
+.tk .tx{flex:1;text-align:start;background:none;border:0;padding:8px 4px;border-radius:6px;line-height:1.35}
 .tk button:hover{background:var(--soft)}
-.tk.d button span{color:var(--mut);text-decoration:line-through}
+.ic{flex:none;width:38px;display:grid;place-items:center;background:none;border:0;border-radius:6px;color:var(--mut);padding:0}.ic:hover{color:var(--ink)}.ic.x:hover{color:var(--redt)}
+.ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.mk{width:100%;background:none;border:0;border-radius:6px;color:var(--pen);font-weight:500;text-align:start;padding:0 14px}.mk:hover{background:var(--soft)}
+.em{color:var(--mut);margin:0;padding:10px 14px}
+.tk.d .tx{color:var(--mut);text-decoration:line-through}
 .no{color:var(--mut);padding:20px;margin:0;border:1px dashed var(--line);border-radius:8px}
 #msg{padding:12px 14px;border:1.5px solid var(--redt);border-radius:8px;margin:0 0 20px}
 #quo{margin:16px 0 0;font-size:18px;line-height:1.45;color:var(--pen);font-weight:500}
@@ -84,7 +87,7 @@ header :focus-visible{outline-color:#fff}
 <div class="nav"><button class="b" id="prev" aria-label="Önceki hafta">‹ Önceki</button><button class="b" id="now">Bu hafta</button><button class="b" id="next" aria-label="Sonraki hafta">Sonraki ›</button><button class="b" id="edw">Haftayı düzenle</button></div></div>
 <p id="quo" hidden></p>
 <div id="days"></div>
-<div id="foot"><button class="b" id="new" disabled>+ İş ekle</button><button class="b" id="late" hidden></button><button class="b" id="syn">Senkron: kapalı</button></div>
+<div id="foot"><button class="b" id="new" disabled>+ Yeni ders ekle</button><button class="b" id="late" hidden></button><button class="b" id="syn">Senkron: kapalı</button></div>
 
 </div>
 <style>
@@ -104,16 +107,17 @@ header :focus-visible{outline-color:#fff}
 dialog{border:1px solid var(--line);border-radius:10px;padding:22px;width:min(460px,calc(100vw - 32px));background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0008}
 dialog::backdrop{background:#0009}dialog h2{font-size:21px;margin-bottom:12px}
 dialog label{display:block;font-weight:600;font-size:15px;margin-bottom:12px}
+dialog label.ck{display:flex;gap:10px;align-items:center;font-weight:500;min-height:44px;cursor:pointer}dialog label.ck input{width:20px;min-height:20px;height:20px;margin:0;flex:none;accent-color:var(--brand)}
 dialog input,dialog select{display:block;width:100%;min-height:46px;margin-top:4px;padding:8px 10px;border:1px solid var(--mut);border-radius:6px;background:var(--card);font-size:16px;font-weight:400}
-.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px}
 .act{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.act .p{background:var(--brand);border-color:var(--brand);color:#fff}.act .x{margin-inline-start:auto;color:var(--redt)}
 #toast{position:fixed;inset:auto 16px 16px;margin:auto;width:fit-content;max-width:calc(100vw - 32px);background:var(--ink);color:var(--bg);border-radius:8px;padding:8px 16px;display:flex;gap:14px;align-items:center;min-height:52px;font-weight:600;z-index:9}
 #toast button{background:none;border:0;text-decoration:underline;font-weight:700}
 </style>
-<dialog id="dt" aria-labelledby="dth"><form id="ft"><h2 id="dth">İş ekle</h2>
-<label>Ne çalışılacak<input id="f-text" required maxlength="160" autocomplete="off"></label>
-<label>Ders<input id="f-subj" list="subs" maxlength="50" autocomplete="off"></label><datalist id="subs"></datalist>
-<div class="two"><label>Hafta<select id="f-week"></select></label><label>Süre (dk)<input id="f-min" type="number" min="0" max="600" step="5" inputmode="numeric"></label></div>
+<dialog id="dt" aria-labelledby="dth"><form id="ft"><h2 id="dth">Madde ekle</h2>
+<label>Madde<input id="f-text" required maxlength="160" autocomplete="off"></label>
+<label>Ders<input id="f-subj" list="subs" required maxlength="50" autocomplete="off"></label><datalist id="subs"></datalist>
+<label>Hafta<select id="f-week"></select></label>
+<label class="ck"><input id="f-all" type="checkbox"><span id="allt"></span></label>
 <div class="act"><button class="b p">Kaydet</button><button type="button" class="b" data-close>Vazgeç</button><button type="button" class="b x" id="del">Sil</button></div></form></dialog>
 <dialog id="dw" aria-labelledby="dwh"><form id="fw"><h2 id="dwh">Haftayı düzenle</h2>
 <label>Başlık<input id="f-title" maxlength="100" autocomplete="off"></label>
@@ -216,7 +220,6 @@ const tasks=w=>Object.entries(W[w]?.tasks||{}).filter(([,t])=>t&&!t.gone).map(([
 const weeks=()=>{const k=Object.keys(W).sort();if(!k.length)return[];const e=isD(plan.exam)?mon(plan.exam):k[0],z=e>k.at(-1)?e:k.at(-1),r=[];for(let w=k[0];w<=z&&r.length<120;w=plus(w,7))r.push(w);return r};
 const rng=w=>F(w,{day:'numeric',month:'short'})+' – '+F(plus(w,6),{day:'numeric',month:'short'});
 const name=(w,i)=>{const n=i+1+'. Hafta',t=(W[w]?.title||'').trim();return i<0?t||'Hafta':!t||t.toLocaleLowerCase('tr')===n.toLocaleLowerCase('tr')?n:n+': '+t};
-const dur=m=>{const h=Math.floor(m/60),k=m%60;return[h&&h+' sa',k&&k+' dk'].filter(Boolean).join(' ')||'0 dk'};
 
 function draw(){
   const foc=document.activeElement?.id,td=today(),ws=weeks();
@@ -224,18 +227,21 @@ function draw(){
   if(ws.length&&!ws.includes(cur)&&!picked)cur=cur<ws[0]?ws[0]:ws.at(-1);
   let D=0,T=0;const st={};
   for(const w of ws){const t=tasks(w),d=t.filter(x=>x.done).length;st[w]=[d,t.length];D+=d;T+=t.length}
-  if(ready)$('sum').textContent=T?`${T} işten ${D} tanesi bitti`:'Henüz iş eklenmedi';
-  $('strip').innerHTML=ws.map((w,i)=>{const[d,n]=st[w];return`<button id="s${w}" data-w="${w}" class="${w===cur?'on':''} ${w===mon(td)?'now':''}" aria-label="${i+1}. hafta, ${d}/${n} iş bitti" ${w===cur?'aria-current="true"':''}><span style="width:${n?d/n*100:0}%"></span><em>${i+1}</em></button>`}).join('');
+  if(ready)$('sum').textContent=T?`${T} maddeden ${D} tanesi bitti`:'Henüz madde eklenmedi';
+  $('strip').innerHTML=ws.map((w,i)=>{const[d,n]=st[w];return`<button id="s${w}" data-w="${w}" class="${w===cur?'on':''} ${w===mon(td)?'now':''}" aria-label="${i+1}. hafta, ${d}/${n} madde bitti" ${w===cur?'aria-current="true"':''}><span style="width:${n?d/n*100:0}%"></span><em>${i+1}</em></button>`}).join('');
   $('strip').style.setProperty('--n',ws.length<=30?ws.length||1:20);
   const qt=(W[cur]?.q||'').trim();$('quo').hidden=!qt;$('quo').textContent=qt;
   const i=ws.indexOf(cur),t=tasks(cur),dn=t.filter(x=>x.done);
   $('wt').textContent=name(cur,i);
-  $('wd').textContent=`${rng(cur)}. ${dur(t.reduce((a,x)=>a+(+x.m||0),0))} çalışma, ${t.length} işten ${dn.length} tanesi bitti`;
+  $('wd').textContent=`${rng(cur)}, ${t.length} maddeden ${dn.length} tanesi bitti`;
   $('prev').disabled=i<=0;$('next').disabled=i<0||i>=ws.length-1;$('now').disabled=cur===mon(td);$('edw').disabled=!ready;
-  const gr=new Map();for(const x of t){const k=x.s||'Diğer';gr.has(k)?gr.get(k).push(x):gr.set(k,[x])}
-  $('days').innerHTML=[...gr].map(([k,L])=>`<div class="grp"><h3>${esc(k)}<small>${L.filter(x=>x.done).length}/${L.length} bitti</small></h3><div class="pb"><i style="width:${L.filter(x=>x.done).length/L.length*100}%"></i></div><div>${L.map(x=>`<div class="tk ${x.done?'d':''}"><label><input type="checkbox" id="c${esc(x.id)}" data-c="${esc(x.id)}" ${x.done?'checked':''} aria-label="${esc(x.t)} bitti"></label><button id="e${esc(x.id)}" data-e="${esc(x.id)}"><span>${esc(x.t)}</span>${+x.m?`<small>${dur(+x.m)}</small>`:''}</button></div>`).join('')}</div></div>`).join('')||(ready?'<p class="no">Bu haftaya henüz iş eklenmedi.</p>':'');
+  const gr=new Map(),cnt={};
+  for(const w of ws)for(const k of new Set(tasks(w).map(x=>x.s||'Diğer')))cnt[k]=(cnt[k]||0)+1;
+  if(ready&&cur!==(isD(plan.exam)&&mon(plan.exam)))for(const k in cnt)if(cnt[k]>1)gr.set(k,[]);
+  for(const x of t){const k=x.s||'Diğer';gr.has(k)?gr.get(k).push(x):gr.set(k,[x])}
+  $('days').innerHTML=[...gr].map(([k,L],g)=>{const d=L.filter(x=>x.done).length;return`<div class="grp"><h3>${esc(k)}<small>${d}/${L.length} bitti</small></h3><div class="pb"><i style="width:${L.length?d/L.length*100:0}%"></i></div>${L.map(x=>{const i=esc(x.id),n=esc(x.t);return`<div class="tk ${x.done?'d':''}"><label><input type="checkbox" id="c${i}" data-c="${i}" ${x.done?'checked':''} aria-label="${n} bitti"></label><button class="tx" id="e${i}" data-e="${i}">${n}</button><button class="ic" id="p${i}" data-e="${i}" aria-label="${n} maddesini düzenle" title="Düzenle"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 013 3L8 19z M14.5 6.5l3 3"/></svg></button><button class="ic x" id="d${i}" data-x="${i}" aria-label="${n} maddesini sil" title="Sil"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button></div>`}).join('')||'<p class="em">Bu hafta madde yok</p>'}<button class="mk" id="m${g}" data-m="${esc(k)}">+ Madde ekle</button></div>`}).join('')||(ready?'<p class="no">Bu haftaya henüz madde eklenmedi.</p>':'');
   $('new').disabled=!ready;
-  const lt=late();$('late').hidden=!lt.length||!ws.includes(mon(td));$('late').textContent=`Yapılmayan ${lt.length} işi bu haftaya taşı`;
+  const lt=late();$('late').hidden=!lt.length||!ws.includes(mon(td));$('late').textContent=`Yapılmayan ${lt.length} maddeyi bu haftaya taşı`;
   let ph='';
   $('list').innerHTML=ws.map((w,i)=>{const[d,n]=st[w],p=W[w]?.phase||'Konu',h=p!==ph?`<h3>${esc({Konu:'İlk etap',Tekrar:'Tekrar ve soru çözümü',Deneme:'Denemeler ve son hafta'}[p]||p)}</h3>`:'';ph=p;
     return h+`<button class="wk ${w===cur?'on':''}" id="l${w}" data-w="${w}" data-go="1"><span>${esc(name(w,i))}</span><span class="c r">${rng(w)}</span><span class="g"><i style="width:${n?d/n*100:0}%"></i></span><span class="c">${d}/${n}</span></button>`}).join('');
@@ -261,31 +267,49 @@ async function move(w,list,to){ // önce yeni yere yaz, sonra eskisini kaldır
   const nw=to(list[0]).w;await save(nw,{tasks:add});await save(w,{tasks:rm});
   return()=>{const back={},g={};list.forEach((t,i)=>{back[t.id]={gone:false};g[ids[i]]={gone:true}});quiet(save(w,{tasks:back}).then(()=>save(nw,{tasks:g})))};
 }
-function openTask(id,draft){
+function openTask(id,draft,subj){
   const t=id?tasks(cur).find(x=>x.id===id):null;if(id&&!t)return;
-  edit={id:id||null,w:cur};$('dth').textContent=t?'İşi düzenle':'İş ekle';$('del').hidden=!t;
+  edit={id:id||null,w:cur,t:t?.t,s:t?.s||''};$('dth').textContent=t?'Maddeyi düzenle':subj?subj+' maddesi ekle':'Yeni ders ekle';$('del').hidden=!t;
   $('f-week').innerHTML=weeks().map((w,i)=>`<option value="${w}">${i+1}. hafta, ${rng(w)}</option>`).join('');
-  const v=draft||[t?.t||'',t?.s||'',cur,t?t.m:60];
-  ['f-text','f-subj','f-week','f-min'].forEach((k,i)=>$(k).value=v[i]);$('dt').showModal();
+  const v=draft||[t?.t||'',t?.s||subj||'',cur];
+  ['f-text','f-subj','f-week'].forEach((k,i)=>$(k).value=v[i]);$('f-all').checked=false;scope();$('dt').showModal();
 }
+const scope=()=>{const mv=!!edit?.id&&$('f-week').value!==edit.w;$('f-all').disabled=mv;if(mv)$('f-all').checked=false;
+  $('allt').textContent=edit?.id?'Sonraki haftalardaki aynı maddeye de uygula':'Sonraki çalışma haftalarına da ekle'};
+$('f-week').onchange=scope;
+// Aynı metin ve derse sahip, sonraki haftalardaki bitmemiş maddeler
+const same=(w,e)=>weeks().filter(x=>x>w).flatMap(x=>tasks(x).filter(t=>!t.done&&t.t===e.t&&(t.s||'')===e.s).map(t=>({w:x,id:t.id})));
+async function many(ops,back,msg){
+  for(const o of ops)await save(o.w,{tasks:{[o.id]:o.v}});
+  say(msg,()=>quiet((async()=>{for(const o of ops)await save(o.w,{tasks:{[o.id]:back}})})()));
+}
+const drop=(w,id,all)=>{const t=tasks(w).find(x=>x.id===id);if(!t)return;
+  const L=[{w,id},...(all?same(w,{t:t.t,s:t.s||''}):[])];
+  return quiet(many(L.map(o=>({...o,v:{gone:true}})),{gone:false},L.length>1?`Madde ${L.length} haftadan silindi`:'Madde silindi'))};
 const go=w=>{cur=w;picked=true;draw()};
 
 addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.w){go(b.dataset.w);if(b.dataset.go&&innerWidth<1040)$('bar').scrollIntoView({block:'start'})}
   else if(b.dataset.e)openTask(b.dataset.e);
+  else if(b.dataset.m)openTask(null,null,b.dataset.m);
+  else if(b.dataset.x)drop(cur,b.dataset.x);
   else if(b.id==='new')openTask(null);
   else if('close'in b.dataset)b.closest('dialog').close();
 });
 $('days').addEventListener('change',e=>{const id=e.target.dataset.c;if(id)quiet(save(cur,{tasks:{[id]:{done:e.target.checked,at:e.target.checked?Date.now():null}}}))});
 $('prev').onclick=()=>go(plus(cur,-7));$('next').onclick=()=>go(plus(cur,7));$('now').onclick=()=>go(mon(today()));
-$('late').onclick=async()=>{const L=late(),n=mon(today());if(!L.length)return;$('late').disabled=true;try{const u=await move(cur,L,()=>({w:n,v:{o:1}}));say(`${L.length} iş bu haftaya taşındı`,u)}catch{}$('late').disabled=false};
-$('ft').onsubmit=async e=>{e.preventDefault();const w=$('f-week').value,wn=weeks().indexOf(w)+1+'. haftaya',v={t:$('f-text').value.trim(),s:$('f-subj').value.trim(),m:Math.max(0,+$('f-min').value||0)};if(!v.t)return;
-  const{id,w:ow}=edit;$('dt').close();
-  try{if(!id){await save(w,{tasks:{[nid()]:{...v,d:6,o:Date.now(),done:false}}});if(w!==cur)say('İş '+wn+' eklendi')}
-  else if(w===ow)await save(w,{tasks:{[id]:v}});
-  else{const t=tasks(ow).find(x=>x.id===id);if(t){const u=await move(ow,[t],()=>({w,v}));say('İş '+wn+' taşındı',u)}}}catch{}};
-$('del').onclick=async()=>{const{id,w}=edit;$('dt').close();try{await save(w,{tasks:{[id]:{gone:true}}});say('İş silindi',()=>quiet(save(w,{tasks:{[id]:{gone:false}}})))}catch{}};
+$('late').onclick=async()=>{const L=late(),n=mon(today());if(!L.length)return;$('late').disabled=true;try{const u=await move(cur,L,()=>({w:n,v:{o:1}}));say(`${L.length} madde bu haftaya taşındı`,u)}catch{}$('late').disabled=false};
+$('ft').onsubmit=async e=>{e.preventDefault();const w=$('f-week').value,wn=weeks().indexOf(w)+1+'. haftaya',v={t:$('f-text').value.trim(),s:$('f-subj').value.trim()};if(!v.t)return;
+  const e0=edit,{id,w:ow}=e0,all=$('f-all').checked;$('dt').close();
+  try{if(!id){
+      const to=[w,...(all?weeks().filter(x=>x>w&&tasks(x).length&&x!==mon(plan.exam||'9999-01-01')):[])],o=Date.now();
+      await many(to.map(x=>({w:x,id:nid(),v:{...v,d:6,o,done:false}})),{gone:true},to.length>1?`Madde ${to.length} haftaya eklendi`:'Madde '+(w===cur?'eklendi':wn+' eklendi'));
+    }else if(w===ow){
+      const L=[{w,id},...(all?same(w,e0):[])];
+      await many(L.map(o=>({...o,v})),{t:e0.t,s:e0.s},L.length>1?`Madde ${L.length} haftada değişti`:'Madde değişti');
+    }else{const t=tasks(ow).find(x=>x.id===id);if(t){const u=await move(ow,[t],()=>({w,v}));say('Madde '+wn+' taşındı',u)}}}catch{}};
+$('del').onclick=()=>{const{id,w}=edit,all=$('f-all').checked;$('dt').close();drop(w,id,all)};
 $('edw').onclick=()=>{edit={w:cur};$('f-title').value=W[cur]?.title||'';$('f-phase').value=W[cur]?.phase||'Konu';$('f-quo').value=W[cur]?.q||'';$('dw').showModal()};
 $('fw').onsubmit=e=>{e.preventDefault();$('dw').close();quiet(save(edit.w,{title:$('f-title').value.trim(),phase:$('f-phase').value,q:$('f-quo').value.trim()}))};
 $('leaf').onclick=()=>{if(!ready)return;$('f-exam').value=plan.exam||'';$('de').showModal()};
@@ -293,7 +317,7 @@ $('fe').onsubmit=async e=>{e.preventDefault();$('de').close();const r=db.doc('pl
 $('toast').lastElementChild.onclick=()=>{$('toast').hidden=true;undo?.()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)draw()});
 let iw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==iw){iw=innerWidth;draw()}});
-addEventListener('claude:export',e=>{const r=weeks().flatMap(w=>tasks(w).map(x=>({Hafta:rng(w),Başlık:W[w].title||'',Ders:x.s||'',İş:x.t,'Süre (dk)':String(x.m||0),Durum:x.done?'Bitti':'Bekliyor'})));e.detail.setRows('#days',r)});
+addEventListener('claude:export',e=>{const r=weeks().flatMap(w=>tasks(w).map(x=>({Hafta:rng(w),Başlık:W[w].title||'',Ders:x.s||'',Madde:x.t,Durum:x.done?'Bitti':'Bekliyor'})));e.detail.setRows('#days',r)});
 
 const note=m=>{$('msg').hidden=!m;$('msg').textContent=m||''};
 async function start(h){
@@ -312,7 +336,7 @@ async function start(h){
   },bad);
 }
 const hot=window.claude?.hot;
-hot?.snapshot?.(()=>({cur:picked?cur:null,draft:$('dt').open?{id:edit?.id,v:['f-text','f-subj','f-week','f-min'].map(k=>$(k).value)}:null}));
+hot?.snapshot?.(()=>({cur:picked?cur:null,draft:$('dt').open?{id:edit?.id,v:['f-text','f-subj','f-week'].map(k=>$(k).value)}:null}));
 hot?.ready?hot.ready(start):start(hot?.data??{});
 }
 </script>
