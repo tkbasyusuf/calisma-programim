@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Çalışma Programım</title>
+<meta name="description" content="Bankacılık şeflik sınavı için haftalık çalışma planı. Haftanın işleri derslere göre listelenir, işaretlenir, eklenir, başka haftaya taşınır; her haftanın bir motivasyon cümlesi vardır; 27 haftanın ilerlemesi ve sınava kalan gün görünür. Lacivert üst bantta hafta kutuları, altında ders panelleri ve bütün plan listesi. Diğer adları: ders çalışma programı, study planner, sınav takvimi.">
+<meta name="robots" content="noindex">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Çalışma Programım">
+<meta name="theme-color" content="#15233f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2315233f'/%3E%3Cpath d='M14 16h36v36H14z' fill='%23ffffff'/%3E%3Cpath d='M14 12h36v9H14z' fill='%238fabff'/%3E%3Cpath d='M22 36l7 8 14-16' fill='none' stroke='%232450d8' stroke-width='6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10141d);--card:light-dark(#fff,#171d29);--ink:light-dark(#171c28,#e9ecf3);--mut:light-dark(#5a6374,#a3acbd);--line:light-dark(#dcdfe6,#2c3446);--navy:light-dark(#15233f,#0a0f1a);--brand:light-dark(#2450d8,#3d64e2);--pen:light-dark(#2450d8,#93adff);--redt:light-dark(#b3261e,#ff9a92);--soft:light-dark(#f2f4f9,#1e2635)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans","Segoe UI",sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+h1,h2,h3{font-weight:600;line-height:1.2;letter-spacing:-.01em;margin:0}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+.w{max-width:1212px;margin:auto;padding-inline:16px}
+.b{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:0 14px;font-weight:500;font-size:15px}
+.b:not(:disabled):hover{border-color:var(--mut)}
+.b:disabled{opacity:.4;cursor:default}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{background:var(--navy);color:#fff;padding-block:28px 24px}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:16px 24px;margin-bottom:22px}
+header h1{font-size:clamp(25px,4vw,34px)}
+#sum{margin:4px 0 0;color:#c3cbdc;font-size:16px}
+#leaf{flex:none;display:flex;align-items:center;gap:12px;background:none;border:0;color:#fff;padding:0;text-align:start;border-radius:6px}
+#left{font-size:clamp(42px,6.5vw,60px);font-weight:600;line-height:1;letter-spacing:-.03em}
+#leaf b{display:block;font-weight:600;line-height:1.3}#leaf small{display:block;font-size:14px;color:#c3cbdc;line-height:1.35}
+#strip{display:grid;grid-template-columns:repeat(var(--n,27),minmax(0,1fr));gap:4px}
+#strip button{position:relative;border:0;border-radius:4px;background:#ffffff1a;color:#dfe4ef;padding:0;font-weight:500;font-size:14px;overflow:hidden}
+#strip button:hover{background:#ffffff33}
+#strip span{position:absolute;inset:auto auto 0 0;height:4px;background:#8fabff}
+#strip em{position:relative;font-style:normal}
+#strip .now{box-shadow:inset 0 0 0 1.5px #ffffff8c}
+#strip .on{background:#fff;color:#15233f;font-weight:600}#strip .on span{background:#2450d8}
+header :focus-visible{outline-color:#fff}
+@media(max-width:1000px){#strip{grid-template-columns:repeat(14,minmax(0,1fr))}}
+@media(max-width:600px){header{padding-block:20px}#strip{grid-template-columns:repeat(9,minmax(0,1fr))}.hd{align-items:flex-start;gap:12px;margin-bottom:18px}#leaf{display:block;text-align:end}#leaf b,#leaf small{font-size:13px}#sum{font-size:15px}}
+</style>
+<header><div class="w">
+<div class="hd"><div><h1>Çalışma Programım</h1><p id="sum">Plan yükleniyor</p></div>
+<button id="leaf" aria-label="Sınav tarihini değiştir"><span id="left">–</span><span><b id="leftl">gün kaldı</b><small id="exd"></small></span></button></div>
+<div id="strip" aria-label="Haftalar"></div>
+</div></header>
+
+<style>
+.cols{display:grid;gap:44px;padding-block:32px 72px}
+@media(min-width:1040px){.cols{grid-template-columns:minmax(0,1fr) 316px;align-items:start}}
+#bar{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}
+#bar>div:first-child{flex:1 1 280px}
+#bar h2{font-size:28px}
+#bar p{margin:4px 0 0;color:var(--mut);font-size:15px}
+.nav{display:flex;gap:8px;flex-wrap:wrap}
+#days{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;align-items:start}
+.grp{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 8px 8px}
+.grp h3{font-size:18px;display:flex;justify-content:space-between;align-items:baseline;padding-inline:8px}
+.grp h3 small{font-size:14px;font-weight:500;letter-spacing:0;color:var(--mut)}
+.pb{height:4px;border-radius:2px;background:var(--line);margin:10px 8px 8px;overflow:hidden}.pb i{display:block;height:100%;background:var(--pen)}
+.tk{display:flex;gap:4px;align-items:stretch}
+.tk label{display:grid;place-items:center;width:44px;min-height:48px;flex:none;cursor:pointer}
+.tk input{appearance:none;width:22px;height:22px;margin:0;border:1.5px solid var(--mut);border-radius:5px;cursor:pointer;display:grid;place-items:center;background:var(--card)}
+.tk input:checked{background:var(--pen);border-color:var(--pen)}
+.tk input:checked::after{content:"";width:6px;height:11px;border:solid var(--card);border-width:0 2px 2px 0;transform:translateY(-1px) rotate(42deg)}
+.tk button{flex:1;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:start;background:none;border:0;padding:8px;border-radius:6px;line-height:1.35}
+.tk button small{flex:none;font-size:14px;color:var(--mut)}
+.tk button:hover{background:var(--soft)}
+.tk.d button span{color:var(--mut);text-decoration:line-through}
+.no{color:var(--mut);padding:20px;margin:0;border:1px dashed var(--line);border-radius:8px}
+#msg{padding:12px 14px;border:1.5px solid var(--redt);border-radius:8px;margin:0 0 20px}
+#quo{margin:16px 0 0;font-size:18px;line-height:1.45;color:var(--pen);font-weight:500}
+#foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+#days{margin-top:22px}
+@media(max-width:600px){.nav .b{padding-inline:12px}}
+</style>
+<main class="w cols"><div>
+<p id="msg" role="status" hidden></p>
+<div id="bar"><div><h2 id="wt">Hafta</h2><p id="wd"></p></div>
+<div class="nav"><button class="b" id="prev" aria-label="Önceki hafta">‹ Önceki</button><button class="b" id="now">Bu hafta</button><button class="b" id="next" aria-label="Sonraki hafta">Sonraki ›</button><button class="b" id="edw">Haftayı düzenle</button></div></div>
+<p id="quo" hidden></p>
+<div id="days"></div>
+<div id="foot"><button class="b" id="new" disabled>+ İş ekle</button><button class="b" id="late" hidden></button><button class="b" id="syn">Senkron: kapalı</button></div>
+
+</div>
+<style>
+#all h2{font-size:20px}#note{color:var(--mut);font-size:15px;max-width:65ch;margin:4px 0 0}
+#list{position:relative;margin-top:12px}
+#all h3{font-size:14px;color:var(--mut);padding:14px 10px 6px}#all h3:first-child{padding-top:4px}
+.wk{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:0 12px;align-items:center;width:100%;border:0;border-top:1px solid var(--line);background:none;text-align:start;padding:8px 10px;font-weight:500;line-height:1.4}
+.wk:hover{background:var(--soft)}.wk .c{color:var(--mut);font-weight:400;font-size:14px}.wk .c:last-child{grid-row:1;grid-column:2;text-align:end}
+.wk .r{grid-row:2;grid-column:1}.wk .g{grid-row:2;grid-column:2;height:4px;border-radius:2px;background:var(--line);overflow:hidden}.wk .g i{display:block;height:100%;background:var(--pen)}
+.wk.on{background:var(--soft);color:var(--pen);font-weight:600}
+@media(min-width:1040px){#list{border:1px solid var(--line);border-radius:8px;max-height:520px;overflow-y:auto;overscroll-behavior:contain}}
+</style>
+<section id="all"><h2>Bütün plan</h2><p id="note" hidden></p><div id="list"></div></section>
+</main>
+
+<style>
+dialog{border:1px solid var(--line);border-radius:10px;padding:22px;width:min(460px,calc(100vw - 32px));background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0008}
+dialog::backdrop{background:#0009}dialog h2{font-size:21px;margin-bottom:12px}
+dialog label{display:block;font-weight:600;font-size:15px;margin-bottom:12px}
+dialog input,dialog select{display:block;width:100%;min-height:46px;margin-top:4px;padding:8px 10px;border:1px solid var(--mut);border-radius:6px;background:var(--card);font-size:16px;font-weight:400}
+.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px}
+.act{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.act .p{background:var(--brand);border-color:var(--brand);color:#fff}.act .x{margin-inline-start:auto;color:var(--redt)}
+#toast{position:fixed;inset:auto 16px 16px;margin:auto;width:fit-content;max-width:calc(100vw - 32px);background:var(--ink);color:var(--bg);border-radius:8px;padding:8px 16px;display:flex;gap:14px;align-items:center;min-height:52px;font-weight:600;z-index:9}
+#toast button{background:none;border:0;text-decoration:underline;font-weight:700}
+</style>
+<dialog id="dt" aria-labelledby="dth"><form id="ft"><h2 id="dth">İş ekle</h2>
+<label>Ne çalışılacak<input id="f-text" required maxlength="160" autocomplete="off"></label>
+<label>Ders<input id="f-subj" list="subs" maxlength="50" autocomplete="off"></label><datalist id="subs"></datalist>
+<div class="two"><label>Hafta<select id="f-week"></select></label><label>Süre (dk)<input id="f-min" type="number" min="0" max="600" step="5" inputmode="numeric"></label></div>
+<div class="act"><button class="b p">Kaydet</button><button type="button" class="b" data-close>Vazgeç</button><button type="button" class="b x" id="del">Sil</button></div></form></dialog>
+<dialog id="dw" aria-labelledby="dwh"><form id="fw"><h2 id="dwh">Haftayı düzenle</h2>
+<label>Başlık<input id="f-title" maxlength="100" autocomplete="off"></label>
+<label>Motivasyon cümlesi<input id="f-quo" maxlength="160" autocomplete="off"></label>
+<label>Aşama<select id="f-phase"><option>Konu</option><option>Tekrar</option><option>Deneme</option><option>İkinci etap</option></select></label>
+<div class="act"><button class="b p">Kaydet</button><button type="button" class="b" data-close>Vazgeç</button></div></form></dialog>
+<dialog id="de" aria-labelledby="deh"><form id="fe"><h2 id="deh">Sınav tarihi</h2>
+<label>Tarih<input id="f-exam" type="date" required></label>
+<div class="act"><button class="b p">Kaydet</button><button type="button" class="b" data-close>Vazgeç</button></div></form></dialog>
+<dialog id="ds" aria-labelledby="dsh"><form id="fs"><h2 id="dsh">Telefon ve bilgisayar senkronu</h2>
+<p id="synt" style="margin:0 0 12px"></p>
+<label id="syl">Apps Script web uygulaması adresi<input id="f-url" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
+<div class="act"><button class="b p" id="syc">Bağlan</button><button type="button" class="b p" id="syk">Diğer cihaz için bağlantıyı kopyala</button><button type="button" class="b" data-close>Kapat</button><button type="button" class="b x" id="syx">Bağlantıyı kes</button></div>
+<p id="sylink" style="overflow-wrap:anywhere;font-size:14px;user-select:all" hidden></p></form></dialog>
+<div id="toast" role="status" hidden><span></span><button>Geri al</button></div>
+
+<script>
+// Kayıt katmanı: her şey önce bu cihaza yazılır. Senkron açıksa değişiklikler sıraya girer ve Google E-Tablo'ya gönderilir.
+{
+const ILK={"plan": {"main": {"exam": "2027-06-27", "note": "İlk etap 16 hafta, 11 Nisan 2027'de bitiyor."}}, "weeks": {"2026-12-21": {"phase": "Konu", "tasks": {"p2-1": {"d": 0, "done": false, "m": 60, "o": 0, "s": "Bankacılık", "t": "Bankacılık konu çalışması, ilk yarı"}, "p2-2": {"d": 1, "done": false, "m": 60, "o": 0, "s": "Matematik", "t": "Matematik güncel konu tekrarı"}, "p2-3": {"d": 2, "done": false, "m": 60, "o": 0, "s": "Bankacılık", "t": "Bankacılık konu çalışması, ikinci yarı"}, "p2-4": {"d": 3, "done": false, "m": 60, "o": 0, "s": "Matematik", "t": "Matematik güncel konu soru çözümü"}, "p2-5": {"d": 5, "done": false, "m": 60, "o": 0, "s": "Bankacılık", "t": "Bankacılık tekrar ve soru çözümü"}, "p2-6": {"d": 5, "done": false, "m": 60, "o": 1, "s": "Matematik", "t": "Matematik eski konu tekrarı"}, "p2-7": {"d": 6, "done": false, "m": 60, "o": 0, "s": "Matematik", "t": "Matematik eski konu soru çözümü"}}, "title": "1. Hafta", "q": "En zor adım başlamaktı, sen o adımı attın."}, "2026-12-28": {"phase": "Konu", "tasks": {"p2-1": {"d": 0, "done": false, "m": 60, "o": 0, "s": "Bankacılık", "t": "Bankacılık konu çalışması, ilk yarı"}, "p2-2": {"d": 1, "done": false, "m": 60, "o": 0, "s": "Matematik", "t": "Matematik güncel konu tekrarı"}, "p2-3": {"d": 2, "done": false, "m": 60, "o": 0, "s": "Bankacılık", "t": "Bankacılık konu çalışması, ikinci yarı"}, "p2-4": {"d": 3, "done": false, "m": 60, "o": 0, "s": "Matematik", "t": "Matematik güncel konu soru çözümü"}, "p2-5": {"d": 5, "done": false, "m": 60, "o": 0, "s": "Bankacılık", "t": "Bankacılık tekrar ve soru çözümü"}, "p2-6": {"d": 5, "done": false, "m": 60, "o": 1, "s": "Matematik", "t": "Matematik eski konu tekrarı"}, "p2-7": {"d": 6, "done": false, "m": 60, "o": 0, "s": "Matematik", "t": "Matematik eski konu soru çözümü"}}, "title": "2. Hafta", "q": "Her gün biraz çalışmak, bir günde çok çalışmaktan iyidir."}, "2027-01-04": {"phase": "Konu", "tasks": {"p2-1": {"d": 0, "done": false, "m": 60, "o": 0, "s": "Bankacılık", "t": "Bankacılık konu çalışması, ilk yarı"}, "p2-2": {"d": 1, "done": false, "m": 60, "o": 0, "s": "Matematik", "t": "Matematik güncel konu tekrarı"}, "p2-3": {"d": 2, "done": false, "m": 60, "o": 0, "s": "Bankacılık", "t": "Bankacılık konu çalışması, ikinci yarı"}, "p2-4": {"d": 3, "done": false, "m": 60, "o": 0, "s": "Matematik", "t": "Matematik güncel konu soru çözümü"}, "p2-5": {"d": 5, "done": false, "m": 60, "o": 0, "s": "Bankacılık", "t": "Bankacılık tekrar ve soru çözümü"}, "p2-6": {"d": 5, "done": false, "m": 60, "o": 1, "s": "Matematik", "t": "Matematik eski konu tekrarı"}, "p2-7": {"d": 6, "done": false, "m": 60, "o": 0, "s": "Matematik", "t": "Matematik eski konu soru çözümü"}}, "title": "3. Hafta", "q": "En çok zorlandığın konu, en çok ilerleyeceğin konudur."}, "2027-01-11": {"phase": "Konu", "tasks": {"p2-1": {"d": 0, "done": false, "m": 60, "o": 0, "s": "Bankacılık", "t": "Bankacılık konu çalışması, ilk yarı"}, "p2-2": {"d": 1, "done": false, "m": 60, "o": 0, "s": "Matematik", "t": "Matematik güncel konu tekrarı"}, "p2-3": {"d": 2, "done": false, "m": 60, "o": 0, "s": "Bankacılık", "t": "Bankacılık konu çalışması, ikinci yarı"}, "p2-4": {"d": 3, "done": false, "m": 60, "o": 0, "s": "Matematik", "t": "Matematik güncel konu soru çözümü"}, "p2-5": {"d": 5, "done": false, "m": 60, "o": 0, "s": "Bankacılık", "t": "Bankacılık tekrar ve soru çözümü"}, "p2-6": {"d": 5, "done": false, "m": 60, "o": 1, "s": "Matematik", "t": "Matematik eski konu tekrarı"}, "p2-7": {"d": 6, "done": false, "m": 60, "o": 0, "s": "Matematik", "t": "Matematik eski konu soru çözümü"}}, "title": "4. Hafta", "q": "İlk ayı tamamlıyorsun, düzenin oturmaya başladı."}, "2027-01-18": {"phase": "Konu", "tasks": {"p2-1": {"d": 0, "done": false, "m": 60, "o": 0, "s": "Bankacılık", "t": "Bankacılık konu çalışması, ilk yarı"}, "p2-2": {"d": 1, "done": false, "m": 60, "o": 0, "s": "Matematik", "t": "Matematik güncel konu tekrarı"}, "p2-3": {"d": 2, "done": false, "m": 60, "o": 0, "s": "Bankacılık", "t": "Bankacılık konu çalışması, ikinci yarı"}, "p2-4": {"d": 3, "done": false, "m": 60, "o": 0, "s": "Matematik", "t": "Matematik güncel konu soru çözümü"}, "p2-5": {"d": 5, "done": false, "m": 60, "o": 0, "s": "Bankacılık", "t": "Bankacılık tekrar ve soru çözümü"}, "p2-6": {"d": 5, "done": false, "m": 60, "o": 1, "s": "Matematik", "t": "Matematik eski konu tekrarı"}, "p2-7": {"d": 6, "done": false, "m": 60, "o": 0, "s": "Matematik", "t": "Matematik eski konu soru çözümü"}}, "title": "5. Hafta", "q": "Yorulunca dinlen, yarın kaldığın yerden devam et."}, "2027-01-25": {"phase": "Konu", "tasks": {"p2-1": {"d": 0, "done": false, "m": 60, "o": 0, "s": "Bankacılık", "t": "Bankacılık konu çalışması, ilk yarı"}, "p2-2": {"d": 1, "done": false, "m": 60, "o": 0, "s": "Matematik", "t": "Matematik güncel konu tekrarı"}, "p2-3": {"d": 2, "done": false, "m": 60, "o": 0, "s": "Bankacılık", "t": "Bankacılık konu çalışması, ikinci yarı"}, "p2-4": {"d": 3, "done": false, "m": 60, "o": 0, "s": "Matematik", "t": "Matematik güncel konu soru çözümü"}, "p2-5": {"d": 5, "done": false, "m": 60, "o": 0, "s": "Bankacılık", "t": "Bankacılık tekrar ve soru çözümü"}, "p2-6": {"d": 5, "done": false, "m": 60, "o": 1, "s": "Matematik", "t": "Matematik eski konu tekrarı"}, "p2-7": {"d": 6, "done": false, "m": 60, "o": 0, "s": "Matematik", "t": "Matematik eski konu soru çözümü"}}, "title": "6. Hafta", "q": "Bugün yanlış yaptığın soruyu sınavda doğru yapacaksın."}, "2027-02-01": {"phase": "Konu", "tasks": {"p2-1": {"d": 0, "done": false, "m": 60, "o": 0, "s": "Bankacılık", "t": "Bankacılık konu çalışması, ilk yarı"}, "p2-2": {"d": 1, "done": false, "m": 60, "o": 0, "s": "Matematik", "t": "Matematik güncel konu tekrarı"}, "p2-3": {"d": 2, "done": false, "m": 60, "o": 0, "s": "Bankacılık", "t": "Bankacılık konu çalışması, ikinci yarı"}, "p2-4": {"d": 3, "done": false, "m": 60, "o": 0, "s": "Matematik", "t": "Matematik güncel konu soru çözümü"}, "p2-5": {"d": 5, "done": false, "m": 60, "o": 0, "s": "Bankacılık", "t": "Bankacılık tekrar ve soru çözümü"}, "p2-6": {"d": 5, "done": false, "m": 60, "o": 1, "s": "Matematik", "t": "Matematik eski konu tekrarı"}, "p2-7": {"d": 6, "done": false, "m": 60, "o": 0, "s": "Matematik", "t": "Matematik eski konu soru çözümü"}}, "title": "7. Hafta", "q": "Kimseyle yarışma, geçen haftaki kendini geç yeter."}, "2027-02-08": {"phase": "Konu", "tasks": {"p2-1": {"d": 0, "done": false, "m": 60, "o": 0, "s": "Bankacılık", "t": "Bankacılık konu çalışması, ilk yarı"}, "p2-2": {"d": 1, "done": false, "m": 60, "o": 0, "s": "Matematik", "t": "Matematik güncel konu tekrarı"}, "p2-3": {"d": 2, "done": false, "m": 60, "o": 0, "s": "Bankacılık", "t": "Bankacılık konu çalışması, ikinci yarı"}, "p2-4": {"d": 3, "done": false, "m": 60, "o": 0, "s": "Matematik", "t": "Matematik güncel konu soru çözümü"}, "p2-5": {"d": 5, "done": false, "m": 60, "o": 0, "s": "Bankacılık", "t": "Bankacılık tekrar ve soru çözümü"}, "p2-6": {"d": 5, "done": false, "m": 60, "o": 1, "s": "Matematik", "t": "Matematik eski konu tekrarı"}, "p2-7": {"d": 6, "done": false, "m": 60, "o": 0, "s": "Matematik", "t": "Matematik eski konu soru çözümü"}}, "title": "8. Hafta", "q": "İlk etabın yarısına geldin, dönüp ne kadar yol aldığına bak."}, "2027-02-15": {"phase": "Konu", "tasks": {"p2-1": {"d": 0, "done": false, "m": 60, "o": 0, "s": "Bankacılık", "t": "Bankacılık konu çalışması, ilk yarı"}, "p2-2": {"d": 1, "done": false, "m": 60, "o": 0, "s": "Matematik", "t": "Matematik güncel konu tekrarı"}, "p2-3": {"d": 2, "done": false, "m": 60, "o": 0, "s": "Bankacılık", "t": "Bankacılık konu çalışması, ikinci yarı"}, "p2-4": {"d": 3, "done": false, "m": 60, "o": 0, "s": "Matematik", "t": "Matematik güncel konu soru çözümü"}, "p2-5": {"d": 5, "done": false, "m": 60, "o": 0, "s": "Bankacılık", "t": "Bankacılık tekrar ve soru çözümü"}, "p2-6": {"d": 5, "done": false, "m": 60, "o": 1, "s": "Matematik", "t": "Matematik eski konu tekrarı"}, "p2-7": {"d": 6, "done": false, "m": 60, "o": 0, "s": "Matematik", "t": "Matematik eski konu soru çözümü"}}, "title": "9. Hafta", "q": "Bugün anlamadığın konu ikinci tekrarda daha kolay gelecek."}, "2027-02-22": {"phase": "Konu", "tasks": {"p2-1": {"d": 0, "done": false, "m": 60, "o": 0, "s": "Bankacılık", "t": "Bankacılık konu çalışması, ilk yarı"}, "p2-2": {"d": 1, "done": false, "m": 60, "o": 0, "s": "Matematik", "t": "Matematik güncel konu tekrarı"}, "p2-3": {"d": 2, "done": false, "m": 60, "o": 0, "s": "Bankacılık", "t": "Bankacılık konu çalışması, ikinci yarı"}, "p2-4": {"d": 3, "done": false, "m": 60, "o": 0, "s": "Matematik", "t": "Matematik güncel konu soru çözümü"}, "p2-5": {"d": 5, "done": false, "m": 60, "o": 0, "s": "Bankacılık", "t": "Bankacılık tekrar ve soru çözümü"}, "p2-6": {"d": 5, "done": false, "m": 60, "o": 1, "s": "Matematik", "t": "Matematik eski konu tekrarı"}, "p2-7": {"d": 6, "done": false, "m": 60, "o": 0, "s": "Matematik", "t": "Matematik eski konu soru çözümü"}}, "title": "10. Hafta", "q": "On haftadır yoldasın, bu başlı başına bir başarı."}, "2027-03-01": {"phase": "Konu", "tasks": {"p2-1": {"d": 0, "done": false, "m": 60, "o": 0, "s": "Bankacılık", "t": "Bankacılık konu çalışması, ilk yarı"}, "p2-2": {"d": 1, "done": false, "m": 60, "o": 0, "s": "Matematik", "t": "Matematik güncel konu tekrarı"}, "p2-3": {"d": 2, "done": false, "m": 60, "o": 0, "s": "Bankacılık", "t": "Bankacılık konu çalışması, ikinci yarı"}, "p2-4": {"d": 3, "done": false, "m": 60, "o": 0, "s": "Matematik", "t": "Matematik güncel konu soru çözümü"}, "p2-5": {"d": 5, "done": false, "m": 60, "o": 0, "s": "Bankacılık", "t": "Bankacılık tekrar ve soru çözümü"}, "p2-6": {"d": 5, "done": false, "m": 60, "o": 1, "s": "Matematik", "t": "Matematik eski konu tekrarı"}, "p2-7": {"d": 6, "done": false, "m": 60, "o": 0, "s": "Matematik", "t": "Matematik eski konu soru çözümü"}}, "title": "11. Hafta", "q": "Az da olsa çalıştığın gün, boş geçen günden değerlidir."}, "2027-03-08": {"phase": "Konu", "tasks": {"p2-1": {"d": 0, "done": false, "m": 60, "o": 0, "s": "Bankacılık", "t": "Bankacılık konu çalışması, ilk yarı"}, "p2-2": {"d": 1, "done": false, "m": 60, "o": 0, "s": "Matematik", "t": "Matematik güncel konu tekrarı"}, "p2-3": {"d": 2, "done": false, "m": 60, "o": 0, "s": "Bankacılık", "t": "Bankacılık konu çalışması, ikinci yarı"}, "p2-4": {"d": 3, "done": false, "m": 60, "o": 0, "s": "Matematik", "t": "Matematik güncel konu soru çözümü"}, "p2-5": {"d": 5, "done": false, "m": 60, "o": 0, "s": "Bankacılık", "t": "Bankacılık tekrar ve soru çözümü"}, "p2-6": {"d": 5, "done": false, "m": 60, "o": 1, "s": "Matematik", "t": "Matematik eski konu tekrarı"}, "p2-7": {"d": 6, "done": false, "m": 60, "o": 0, "s": "Matematik", "t": "Matematik eski konu soru çözümü"}}, "title": "12. Hafta", "q": "Eskileri tekrar ettikçe yeni konular daha çabuk oturur."}, "2027-03-15": {"phase": "Konu", "tasks": {"p2-1": {"d": 0, "done": false, "m": 60, "o": 0, "s": "Bankacılık", "t": "Bankacılık konu çalışması, ilk yarı"}, "p2-2": {"d": 1, "done": false, "m": 60, "o": 0, "s": "Matematik", "t": "Matematik güncel konu tekrarı"}, "p2-3": {"d": 2, "done": false, "m": 60, "o": 0, "s": "Bankacılık", "t": "Bankacılık konu çalışması, ikinci yarı"}, "p2-4": {"d": 3, "done": false, "m": 60, "o": 0, "s": "Matematik", "t": "Matematik güncel konu soru çözümü"}, "p2-5": {"d": 5, "done": false, "m": 60, "o": 0, "s": "Bankacılık", "t": "Bankacılık tekrar ve soru çözümü"}, "p2-6": {"d": 5, "done": false, "m": 60, "o": 1, "s": "Matematik", "t": "Matematik eski konu tekrarı"}, "p2-7": {"d": 6, "done": false, "m": 60, "o": 0, "s": "Matematik", "t": "Matematik eski konu soru çözümü"}}, "title": "13. Hafta", "q": "Canın istemediği gün on dakika çalış, gerisi kendiliğinden gelir."}, "2027-03-22": {"phase": "Konu", "tasks": {"p2-1": {"d": 0, "done": false, "m": 60, "o": 0, "s": "Bankacılık", "t": "Bankacılık konu çalışması, ilk yarı"}, "p2-2": {"d": 1, "done": false, "m": 60, "o": 0, "s": "Matematik", "t": "Matematik güncel konu tekrarı"}, "p2-3": {"d": 2, "done": false, "m": 60, "o": 0, "s": "Bankacılık", "t": "Bankacılık konu çalışması, ikinci yarı"}, "p2-4": {"d": 3, "done": false, "m": 60, "o": 0, "s": "Matematik", "t": "Matematik güncel konu soru çözümü"}, "p2-5": {"d": 5, "done": false, "m": 60, "o": 0, "s": "Bankacılık", "t": "Bankacılık tekrar ve soru çözümü"}, "p2-6": {"d": 5, "done": false, "m": 60, "o": 1, "s": "Matematik", "t": "Matematik eski konu tekrarı"}, "p2-7": {"d": 6, "done": false, "m": 60, "o": 0, "s": "Matematik", "t": "Matematik eski konu soru çözümü"}}, "title": "14. Hafta", "q": "Baştaki halinle şimdiki halini karşılaştır, fark senin emeğin."}, "2027-03-29": {"phase": "Konu", "tasks": {"p2-1": {"d": 0, "done": false, "m": 60, "o": 0, "s": "Bankacılık", "t": "Bankacılık konu çalışması, ilk yarı"}, "p2-2": {"d": 1, "done": false, "m": 60, "o": 0, "s": "Matematik", "t": "Matematik güncel konu tekrarı"}, "p2-3": {"d": 2, "done": false, "m": 60, "o": 0, "s": "Bankacılık", "t": "Bankacılık konu çalışması, ikinci yarı"}, "p2-4": {"d": 3, "done": false, "m": 60, "o": 0, "s": "Matematik", "t": "Matematik güncel konu soru çözümü"}, "p2-5": {"d": 5, "done": false, "m": 60, "o": 0, "s": "Bankacılık", "t": "Bankacılık tekrar ve soru çözümü"}, "p2-6": {"d": 5, "done": false, "m": 60, "o": 1, "s": "Matematik", "t": "Matematik eski konu tekrarı"}, "p2-7": {"d": 6, "done": false, "m": 60, "o": 0, "s": "Matematik", "t": "Matematik eski konu soru çözümü"}}, "title": "15. Hafta", "q": "Şefliği bugünkü emeğinle hak ediyorsun."}, "2027-04-05": {"phase": "Konu", "tasks": {"p2-1": {"d": 0, "done": false, "m": 60, "o": 0, "s": "Bankacılık", "t": "Bankacılık konu çalışması, ilk yarı"}, "p2-2": {"d": 1, "done": false, "m": 60, "o": 0, "s": "Matematik", "t": "Matematik güncel konu tekrarı"}, "p2-3": {"d": 2, "done": false, "m": 60, "o": 0, "s": "Bankacılık", "t": "Bankacılık konu çalışması, ikinci yarı"}, "p2-4": {"d": 3, "done": false, "m": 60, "o": 0, "s": "Matematik", "t": "Matematik güncel konu soru çözümü"}, "p2-5": {"d": 5, "done": false, "m": 60, "o": 0, "s": "Bankacılık", "t": "Bankacılık tekrar ve soru çözümü"}, "p2-6": {"d": 5, "done": false, "m": 60, "o": 1, "s": "Matematik", "t": "Matematik eski konu tekrarı"}, "p2-7": {"d": 6, "done": false, "m": 60, "o": 0, "s": "Matematik", "t": "Matematik eski konu soru çözümü"}}, "title": "16. Hafta", "q": "İlk etabı bitiriyorsun, kendine küçük bir ödül ver."}, "2027-04-12": {"phase": "İkinci etap", "tasks": {}, "title": "17. Hafta", "q": "Yeni etap, sağlam bir temelin üstüne başlıyor."}, "2027-04-19": {"phase": "İkinci etap", "tasks": {}, "title": "18. Hafta", "q": "Her tekrar, bildiğini biraz daha kalıcı yapar."}, "2027-04-26": {"phase": "İkinci etap", "tasks": {}, "title": "19. Hafta", "q": "Zayıf konunu biliyorsan neye çalışacağını da biliyorsun."}, "2027-05-03": {"phase": "İkinci etap", "tasks": {}, "title": "20. Hafta", "q": "Haziran yaklaşıyor, sen de hazır olmaya yaklaşıyorsun."}, "2027-05-10": {"phase": "İkinci etap", "tasks": {}, "title": "21. Hafta", "q": "Kötü geçen deneme sana sırada neye çalışacağını söyler."}, "2027-05-17": {"phase": "İkinci etap", "tasks": {}, "title": "22. Hafta", "q": "Emek verdiğin hiçbir saat boşa gitmedi."}, "2027-05-24": {"phase": "İkinci etap", "tasks": {}, "title": "23. Hafta", "q": "Sınava bir ay kaldı, bu tempoyu koruman yeterli."}, "2027-05-31": {"phase": "İkinci etap", "tasks": {}, "title": "24. Hafta", "q": "Kendine güven, bu güveni aylardır çalışarak kazandın."}, "2027-06-07": {"phase": "İkinci etap", "tasks": {}, "title": "25. Hafta", "q": "Sakin çalış, acele etme, bildiklerin yerinde duruyor."}, "2027-06-14": {"phase": "İkinci etap", "tasks": {}, "title": "26. Hafta", "q": "Yolun çoğu geride kaldı, şimdi toparlama zamanı."}, "2027-06-21": {"phase": "İkinci etap", "tasks": {"p2-1": {"d": 6, "done": false, "m": 0, "o": 0, "s": "Sınav", "t": "Şeflik sınavı"}}, "title": "Sınav haftası", "q": "Elinden geleni yaptın. Derin bir nefes al ve kendine güven."}}};
+const K='calisma-programim',$=i=>document.getElementById(i),kop=o=>JSON.parse(JSON.stringify(o));
+const adresMi=u=>/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u);
+const bir=(a,b)=>{for(const k in b){if(k==='__proto__')continue;const y=b[k];if(y&&typeof y==='object'&&!Array.isArray(y)){if(!a[k]||typeof a[k]!=='object')a[k]={};bir(a[k],y)}else a[k]=y}return a};
+const duz=o=>({'plan/main':o.plan.main,...Object.fromEntries(Object.entries(o.weeks).map(([k,v])=>['weeks/'+k,v]))});
+let D={veri:duz(ILK),sira:[],url:''},din=[],mesgul=false,durum='',no=0;
+const yukle=()=>{try{const x=JSON.parse(localStorage.getItem(K));if(x?.veri)D={sira:[],url:'',...x}}catch{}};
+const yaz=()=>localStorage.setItem(K,JSON.stringify(D));
+yukle();
+const ver=()=>din.forEach(f=>f());
+const snap=(y)=>({id:y.split('/')[1],exists:!!D.veri[y],data:()=>D.veri[y]&&kop(D.veri[y]),metadata:{fromCache:false}});
+function islem(yol,veri){yukle();const eski=kop(D);D.veri[yol]=bir(D.veri[yol]||{},kop(veri));if(D.url)D.sira.push({n:Date.now()+'-'+no++,yol,veri:kop(veri)});try{yaz()}catch(e){D=eski;ver();throw e}ver();esle()}
+window.KAYIT={
+  doc:y=>({onSnapshot(f){const g=()=>f(snap(y));din.push(g);g()},update:async v=>islem(y,v),set:async v=>islem(y,v)}),
+  collection:c=>({limit(){return this},onSnapshot(f){const g=()=>f({docs:Object.keys(D.veri).filter(y=>y.startsWith(c+'/')).sort().map(snap),metadata:{fromCache:false}});din.push(g);g()}})
+};
+const goster=()=>{$('syn').textContent='Senkron: '+(!D.url?'kapalı':durum||'açık')};
+async function gonder(url,isler,ilk){
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),30000);
+  try{const r=await fetch(url,{method:'POST',body:JSON.stringify({isler,ilk}),signal:c.signal}),j=await r.json();if(!j.ok||!j.veri)throw Error(j.hata||'yanıt yok');return j.veri}finally{clearTimeout(t)}
+}
+let tekrar=false;
+async function esle(){
+  if(!D.url)return goster();
+  if(mesgul){tekrar=true;return}
+  mesgul=true;const url=D.url,giden=D.sira.slice(),id=new Set(giden.map(x=>x.n));
+  try{
+    const v=await gonder(url,giden);yukle();
+    if(D.url===url){
+      const kalan=D.sira.filter(x=>!id.has(x.n));for(const x of kalan)v[x.yol]=bir(v[x.yol]||{},kop(x.veri));
+      const fark=JSON.stringify(v)!==JSON.stringify(D.veri);D.veri=v;D.sira=kalan;yaz();durum='açık';if(fark)ver();
+    }
+  }catch{durum=D.sira.length?`bağlantı yok, ${D.sira.length} değişiklik bekliyor`:'bağlantı yok'}
+  mesgul=false;goster();if(tekrar){tekrar=false;esle()}
+}
+async function baglan(u){
+  const v=await gonder(u,[],Object.entries(D.veri).map(([yol,veri])=>({yol,veri})));
+  D={veri:v,sira:[],url:u};yaz();durum='açık';ver();goster();
+}
+function pencere(m){
+  const a=!!D.url;$('synt').textContent=m||(a?'Bu cihaz ortak plana bağlı. Diğer cihazda kopyaladığın bağlantıyı açman yeterli.':'Şu an kayıtlar sadece bu cihazda. Adresi yapıştırınca plan ortak olur. Ortak planda kayıt varsa bu cihazdakilerin yerine o açılır.');
+  $('syl').hidden=$('syc').hidden=a;$('syk').hidden=$('syx').hidden=!a;$('sylink').hidden=true;
+}
+addEventListener('DOMContentLoaded',()=>{
+  goster();
+  $('syn').onclick=()=>{pencere();$('f-url').value='';$('ds').showModal()};
+  $('fs').onsubmit=async e=>{e.preventDefault();if(D.url)return;const u=$('f-url').value.trim();
+    if(!adresMi(u))return pencere('Bu adres uygun değil. https://script.google.com ile başlayıp /exec ile bitmeli.');
+    $('syc').disabled=true;$('synt').textContent='Bağlanıyor…';
+    try{await baglan(u);pencere()}catch{pencere('Bağlanamadı. Apps Script dağıtımında "Erişimi olan" ayarının "Herkes" olduğunu kontrol et.')}
+    $('syc').disabled=false};
+  $('syk').onclick=async()=>{const l=location.href.split('#')[0]+'#baglan='+D.url.split('/')[5];
+    try{await navigator.clipboard.writeText(l);$('synt').textContent='Kopyalandı. Bağlantıyı sadece planı kullanacak kişiye gönder; açan herkes planı değiştirebilir.'}catch{$('synt').textContent='Aşağıdaki bağlantıyı elle kopyala. Açan herkes planı değiştirebilir.';$('sylink').hidden=false;$('sylink').textContent=l}};
+  $('syx').onclick=()=>{D.url='';D.sira=[];durum='';yaz();goster();pencere()};
+  const kod=()=>{const m=/^#baglan=([\w-]+)$/.exec(location.hash);if(!m)return false;
+    const u='https://script.google.com/macros/s/'+m[1]+'/exec';if(D.url===u){history.replaceState(null,'',location.pathname+location.search);return false}
+    pencere();$('ds').showModal();$('f-url').value=u;$('synt').textContent='Bu cihazı ortak plana bağlamak için "Bağlan" düğmesine bas. Bu cihazdaki kayıtların yerine ortak plan açılır.';
+    if(D.url){$('syl').hidden=$('syc').hidden=false;$('syk').hidden=$('syx').hidden=true;D.url='';D.sira=[]}
+    history.replaceState(null,'',location.pathname+location.search);return true};
+  if(!kod())esle();addEventListener('hashchange',kod);
+  setInterval(()=>{if(!document.hidden)esle()},30000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)esle()});
+  addEventListener('online',esle);
+  addEventListener('storage',e=>{if(e.key===K){yukle();ver();goster()}});
+});
+}
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const P=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const S=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const plus=(s,n)=>{const d=P(s);d.setDate(d.getDate()+n);return S(d)};
+const diff=(a,b)=>Math.round((P(b)-P(a))/864e5);
+const mon=s=>plus(s,-((P(s).getDay()+6)%7)),today=()=>S(new Date());
+const F=(s,o)=>P(s).toLocaleDateString('tr-TR',o);
+const isD=s=>/^\d{4}-\d\d-\d\d$/.test(s||'');
+let db=null,W={},plan={},ready=false,cur=mon(today()),picked=false,edit=null,undo=null,tt=0,shown='';
+
+const tasks=w=>Object.entries(W[w]?.tasks||{}).filter(([,t])=>t&&!t.gone).map(([id,t])=>({id,...t})).sort((a,b)=>a.d-b.d||(a.o||0)-(b.o||0));
+const weeks=()=>{const k=Object.keys(W).sort();if(!k.length)return[];const e=isD(plan.exam)?mon(plan.exam):k[0],z=e>k.at(-1)?e:k.at(-1),r=[];for(let w=k[0];w<=z&&r.length<120;w=plus(w,7))r.push(w);return r};
+const rng=w=>F(w,{day:'numeric',month:'short'})+' – '+F(plus(w,6),{day:'numeric',month:'short'});
+const name=(w,i)=>{const n=i+1+'. Hafta',t=(W[w]?.title||'').trim();return i<0?t||'Hafta':!t||t.toLocaleLowerCase('tr')===n.toLocaleLowerCase('tr')?n:n+': '+t};
+const dur=m=>{const h=Math.floor(m/60),k=m%60;return[h&&h+' sa',k&&k+' dk'].filter(Boolean).join(' ')||'0 dk'};
+
+function draw(){
+  const foc=document.activeElement?.id,td=today(),ws=weeks();
+  if(isD(plan.exam)){const n=diff(td,plan.exam);$('left').hidden=n<=0;$('left').textContent=n;$('leftl').textContent=n>0?'gün kaldı':n?'sınav geçti':'sınav bugün';$('exd').textContent=F(plan.exam,{day:'numeric',month:'long',year:'numeric',weekday:'long'})}
+  if(ws.length&&!ws.includes(cur)&&!picked)cur=cur<ws[0]?ws[0]:ws.at(-1);
+  let D=0,T=0;const st={};
+  for(const w of ws){const t=tasks(w),d=t.filter(x=>x.done).length;st[w]=[d,t.length];D+=d;T+=t.length}
+  if(ready)$('sum').textContent=T?`${T} işten ${D} tanesi bitti`:'Henüz iş eklenmedi';
+  $('strip').innerHTML=ws.map((w,i)=>{const[d,n]=st[w];return`<button id="s${w}" data-w="${w}" class="${w===cur?'on':''} ${w===mon(td)?'now':''}" aria-label="${i+1}. hafta, ${d}/${n} iş bitti" ${w===cur?'aria-current="true"':''}><span style="width:${n?d/n*100:0}%"></span><em>${i+1}</em></button>`}).join('');
+  $('strip').style.setProperty('--n',ws.length<=30?ws.length||1:20);
+  const qt=(W[cur]?.q||'').trim();$('quo').hidden=!qt;$('quo').textContent=qt;
+  const i=ws.indexOf(cur),t=tasks(cur),dn=t.filter(x=>x.done);
+  $('wt').textContent=name(cur,i);
+  $('wd').textContent=`${rng(cur)}. ${dur(t.reduce((a,x)=>a+(+x.m||0),0))} çalışma, ${t.length} işten ${dn.length} tanesi bitti`;
+  $('prev').disabled=i<=0;$('next').disabled=i<0||i>=ws.length-1;$('now').disabled=cur===mon(td);$('edw').disabled=!ready;
+  const gr=new Map();for(const x of t){const k=x.s||'Diğer';gr.has(k)?gr.get(k).push(x):gr.set(k,[x])}
+  $('days').innerHTML=[...gr].map(([k,L])=>`<div class="grp"><h3>${esc(k)}<small>${L.filter(x=>x.done).length}/${L.length} bitti</small></h3><div class="pb"><i style="width:${L.filter(x=>x.done).length/L.length*100}%"></i></div><div>${L.map(x=>`<div class="tk ${x.done?'d':''}"><label><input type="checkbox" id="c${esc(x.id)}" data-c="${esc(x.id)}" ${x.done?'checked':''} aria-label="${esc(x.t)} bitti"></label><button id="e${esc(x.id)}" data-e="${esc(x.id)}"><span>${esc(x.t)}</span>${+x.m?`<small>${dur(+x.m)}</small>`:''}</button></div>`).join('')}</div></div>`).join('')||(ready?'<p class="no">Bu haftaya henüz iş eklenmedi.</p>':'');
+  $('new').disabled=!ready;
+  const lt=late();$('late').hidden=!lt.length||!ws.includes(mon(td));$('late').textContent=`Yapılmayan ${lt.length} işi bu haftaya taşı`;
+  let ph='';
+  $('list').innerHTML=ws.map((w,i)=>{const[d,n]=st[w],p=W[w]?.phase||'Konu',h=p!==ph?`<h3>${esc({Konu:'İlk etap',Tekrar:'Tekrar ve soru çözümü',Deneme:'Denemeler ve son hafta'}[p]||p)}</h3>`:'';ph=p;
+    return h+`<button class="wk ${w===cur?'on':''}" id="l${w}" data-w="${w}" data-go="1"><span>${esc(name(w,i))}</span><span class="c r">${rng(w)}</span><span class="g"><i style="width:${n?d/n*100:0}%"></i></span><span class="c">${d}/${n}</span></button>`}).join('');
+  if(cur!==shown&&ws.length){shown=cur;const e=$('l'+cur);if(e)$('list').scrollTop=e.offsetTop-120}
+  $('note').hidden=!plan.note;$('note').textContent=plan.note||'';
+  $('subs').innerHTML=[...new Set(ws.flatMap(w=>tasks(w).map(x=>x.s)).filter(Boolean))].map(s=>`<option value="${esc(s)}">`).join('');
+  if(foc&&!document.querySelector('dialog[open]'))$(foc)?.focus({preventScroll:true});
+}
+const late=()=>cur<mon(today())?tasks(cur).filter(x=>!x.done):[];
+
+function say(m,u){undo=u||null;$('toast').hidden=false;$('toast').firstElementChild.textContent=m;$('toast').lastElementChild.hidden=!u;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,u?8000:5000)}
+const q={};
+function save(w,data){ // aynı haftaya yazmalar sırayla gider
+  const run=async()=>{const ref=db.doc('weeks/'+w);
+    if(W[w])await ref.update(data);else await ref.set({title:'',phase:'Konu',tasks:{},...data})};
+  return q[w]=(q[w]||Promise.resolve()).catch(()=>{}).then(run).catch(e=>{say('Kaydedilemedi. Tarayıcının depolama izni kapalı olabilir.');draw();throw e});
+}
+const quiet=p=>p.catch(()=>{}),nid=()=>'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const strip=({id,...t})=>t;
+async function move(w,list,to){ // önce yeni yere yaz, sonra eskisini kaldır
+  const ids=list.map(()=>nid()),add={},rm={};
+  list.forEach((t,i)=>{add[ids[i]]={...strip(t),...to(t).v};rm[t.id]={gone:true}});
+  const nw=to(list[0]).w;await save(nw,{tasks:add});await save(w,{tasks:rm});
+  return()=>{const back={},g={};list.forEach((t,i)=>{back[t.id]={gone:false};g[ids[i]]={gone:true}});quiet(save(w,{tasks:back}).then(()=>save(nw,{tasks:g})))};
+}
+function openTask(id,draft){
+  const t=id?tasks(cur).find(x=>x.id===id):null;if(id&&!t)return;
+  edit={id:id||null,w:cur};$('dth').textContent=t?'İşi düzenle':'İş ekle';$('del').hidden=!t;
+  $('f-week').innerHTML=weeks().map((w,i)=>`<option value="${w}">${i+1}. hafta, ${rng(w)}</option>`).join('');
+  const v=draft||[t?.t||'',t?.s||'',cur,t?t.m:60];
+  ['f-text','f-subj','f-week','f-min'].forEach((k,i)=>$(k).value=v[i]);$('dt').showModal();
+}
+const go=w=>{cur=w;picked=true;draw()};
+
+addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.w){go(b.dataset.w);if(b.dataset.go&&innerWidth<1040)$('bar').scrollIntoView({block:'start'})}
+  else if(b.dataset.e)openTask(b.dataset.e);
+  else if(b.id==='new')openTask(null);
+  else if('close'in b.dataset)b.closest('dialog').close();
+});
+$('days').addEventListener('change',e=>{const id=e.target.dataset.c;if(id)quiet(save(cur,{tasks:{[id]:{done:e.target.checked,at:e.target.checked?Date.now():null}}}))});
+$('prev').onclick=()=>go(plus(cur,-7));$('next').onclick=()=>go(plus(cur,7));$('now').onclick=()=>go(mon(today()));
+$('late').onclick=async()=>{const L=late(),n=mon(today());if(!L.length)return;$('late').disabled=true;try{const u=await move(cur,L,()=>({w:n,v:{o:1}}));say(`${L.length} iş bu haftaya taşındı`,u)}catch{}$('late').disabled=false};
+$('ft').onsubmit=async e=>{e.preventDefault();const w=$('f-week').value,wn=weeks().indexOf(w)+1+'. haftaya',v={t:$('f-text').value.trim(),s:$('f-subj').value.trim(),m:Math.max(0,+$('f-min').value||0)};if(!v.t)return;
+  const{id,w:ow}=edit;$('dt').close();
+  try{if(!id){await save(w,{tasks:{[nid()]:{...v,d:6,o:Date.now(),done:false}}});if(w!==cur)say('İş '+wn+' eklendi')}
+  else if(w===ow)await save(w,{tasks:{[id]:v}});
+  else{const t=tasks(ow).find(x=>x.id===id);if(t){const u=await move(ow,[t],()=>({w,v}));say('İş '+wn+' taşındı',u)}}}catch{}};
+$('del').onclick=async()=>{const{id,w}=edit;$('dt').close();try{await save(w,{tasks:{[id]:{gone:true}}});say('İş silindi',()=>quiet(save(w,{tasks:{[id]:{gone:false}}})))}catch{}};
+$('edw').onclick=()=>{edit={w:cur};$('f-title').value=W[cur]?.title||'';$('f-phase').value=W[cur]?.phase||'Konu';$('f-quo').value=W[cur]?.q||'';$('dw').showModal()};
+$('fw').onsubmit=e=>{e.preventDefault();$('dw').close();quiet(save(edit.w,{title:$('f-title').value.trim(),phase:$('f-phase').value,q:$('f-quo').value.trim()}))};
+$('leaf').onclick=()=>{if(!ready)return;$('f-exam').value=plan.exam||'';$('de').showModal()};
+$('fe').onsubmit=async e=>{e.preventDefault();$('de').close();const r=db.doc('plan/main'),v={exam:$('f-exam').value};try{await(plan.exam?r.update(v):r.set(v))}catch{say('Sınav tarihi kaydedilemedi.')}};
+$('toast').lastElementChild.onclick=()=>{$('toast').hidden=true;undo?.()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)draw()});
+let iw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==iw){iw=innerWidth;draw()}});
+addEventListener('claude:export',e=>{const r=weeks().flatMap(w=>tasks(w).map(x=>({Hafta:rng(w),Başlık:W[w].title||'',Ders:x.s||'',İş:x.t,'Süre (dk)':String(x.m||0),Durum:x.done?'Bitti':'Bekliyor'})));e.detail.setRows('#days',r)});
+
+const note=m=>{$('msg').hidden=!m;$('msg').textContent=m||''};
+async function start(h){
+  if(isD(h?.cur)){cur=h.cur;picked=true}
+  draw();
+  const wait=setTimeout(()=>note('Plana şu an ulaşılamıyor. Bağlantı gelince kendiliğinden açılacak.'),10000);
+  db=window.KAYIT;
+    const bad=()=>{clearTimeout(wait);note('Planla bağlantı kesildi. Sayfayı kapatıp yeniden aç.')};
+  let dr=h?.draft;
+  db.doc('plan/main').onSnapshot(s=>{plan=s.data()||{};draw()},bad);
+  db.collection('weeks').limit(1000).onSnapshot(s=>{
+    W={};for(const d of s.docs)if(isD(d.id))W[d.id]=d.data();
+    if(!s.metadata.fromCache){clearTimeout(wait);note('');ready=true}
+    draw();
+    if(ready&&dr){const x=dr;dr=null;openTask(x.id,x.v)}
+  },bad);
+}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({cur:picked?cur:null,draft:$('dt').open?{id:edit?.id,v:['f-text','f-subj','f-week','f-min'].map(k=>$(k).value)}:null}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body></html>
